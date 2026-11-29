@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QualityLab · Contrôle qualité intelligent</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--navy:#0A2540;--blue:#1B5BD8;--sky:#DCE8FB;--beige:#F3EDE2;--sand:#E6DCCB;--ink:#16263A;--mut:#6B7788;--ok:#1E9E6A;--ko:#E02D1B}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;font-family:Inter,sans-serif;background:var(--beige);color:var(--ink);line-height:1.55}
+header{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;display:flex;align-items:center;gap:30px;padding:0 40px;height:68px;box-shadow:0 4px 18px rgba(0,0,0,.2)}
+.logo{font:700 21px 'Space Grotesk';white-space:nowrap}.logo i{color:#7FA8F5;font-style:normal}
+nav{display:flex;gap:6px;flex:1}nav a{color:#C9D6EA;text-decoration:none;padding:8px 14px;border-radius:8px;font-size:14.5px}nav a:hover{background:#12345A;color:#fff}
+.pill{display:flex;align-items:center;gap:8px;font-size:13px;background:#12345A;padding:7px 14px;border-radius:20px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;background:#E8A33D}.dot.on{background:#3DDC97}.dot.off{background:#E8A33D}
+.hero{background:linear-gradient(135deg,#0A2540 0%,#1B4C9C 100%);color:#fff;padding:90px 40px 100px}
+.wrap{max-width:1180px;margin:0 auto}.hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:50px;align-items:center}
+.kick{font-size:13px;letter-spacing:3px;text-transform:uppercase;color:#7FA8F5;font-weight:600}
+h1{font:700 50px/1.1 'Space Grotesk';margin:14px 0 20px}h2{font:700 34px 'Space Grotesk';color:var(--navy);margin:0 0 8px}h3{font:600 17px Inter;margin:0 0 8px;color:var(--navy)}
+.hero p{font-size:18px;color:#D3E0F5}.cta{display:inline-block;margin-top:24px;background:var(--beige);color:var(--navy);padding:14px 26px;border-radius:10px;font-weight:600;text-decoration:none}
+.hero-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:26px}
+.hero-card div{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.12);font-size:15px}.hero-card div:last-child{border:0}
+section.s{padding:72px 40px}section.alt{background:#fff}.lead{color:var(--mut);max-width:760px;margin:0 0 34px}
+.grid{display:grid;gap:18px}.g3{grid-template-columns:repeat(3,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g7{grid-template-columns:repeat(7,1fr)}.c2{grid-template-columns:1.7fr 1fr}
+.card{background:#fff;border-radius:12px;padding:22px;box-shadow:0 6px 18px rgba(10,37,64,.08);border-top:4px solid var(--blue)}
+.alt .card{background:var(--beige);box-shadow:none}.card p{margin:0;font-size:14.5px;color:#46566B}.step b{display:block;font:700 30px 'Space Grotesk';color:var(--blue)}
+.kpi b{display:block;font:700 30px 'Space Grotesk';color:var(--navy)}.kpi span{font-size:13px;color:var(--mut)}
+.tile{padding:14px;text-align:center;border-top-width:4px}.tile small{color:var(--mut);font-size:12px}.tile b{display:block;font:700 20px 'Space Grotesk'}.tile.bad{border-top-color:var(--ko);background:#FDE8E4}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:20px}
+input{padding:10px 12px;border:1px solid var(--sand);border-radius:8px;font:14px Inter;width:240px}
+button{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:10px 18px;font:500 14px Inter;cursor:pointer}button.g{background:var(--sky);color:var(--blue)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--mut);font-weight:500;padding:8px;border-bottom:2px solid var(--sand)}td{padding:8px;border-bottom:1px solid #EFE8DA}
+.tag{padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600}.tag.ok{background:#D9F2E6;color:var(--ok)}.tag.ko{background:#FBE1D6;color:var(--ko)}
+.state{font-size:26px!important}.state.ko{color:var(--ko)!important}.state.ok{color:var(--ok)!important}
+.drop{border:2px dashed #A8BFE8;border-radius:12px;background:var(--sky);padding:30px;text-align:center;color:var(--blue);cursor:pointer}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.res div{background:var(--beige);border-radius:8px;padding:10px 12px;font-size:13px;color:var(--mut)}.res b{display:block;font:600 20px 'Space Grotesk';color:var(--navy)}
+.verdict{margin-top:14px;padding:14px;border-radius:10px;font:700 18px 'Space Grotesk';text-align:center}
+footer{background:var(--navy);color:#9FB3CF;padding:30px 40px;font-size:13px}
+/* ALARME */
+#ov{position:fixed;inset:0;z-index:90;pointer-events:none;display:none;box-shadow:inset 0 0 0 12px var(--ko),inset 0 0 120px 20px rgba(224,45,27,.5);animation:pulse .6s infinite alternate}
+#ov.on{display:block}@keyframes pulse{from{opacity:.25}to{opacity:1}}
+#ban{position:fixed;top:84px;left:50%;transform:translateX(-50%);z-index:95;background:var(--ko);color:#fff;padding:18px 28px;border-radius:14px;box-shadow:0 14px 40px rgba(224,45,27,.6);display:none;align-items:center;gap:22px;max-width:92vw}
+#ban.on{display:flex;animation:shake .5s 2}#ban b{font:700 22px 'Space Grotesk'}#ban span{font-size:14px;opacity:.95;display:block}
+#ban button{background:#fff;color:var(--ko);font-weight:700}@keyframes shake{25%{transform:translateX(-52%)}75%{transform:translateX(-48%)}}
+@media(max-width:1000px){nav{display:none}.hero .wrap,.g3,.g5,.g4,.c2{grid-template-columns:1fr}.g7{grid-template-columns:repeat(2,1fr)}h1{font-size:36px}}
+</style></head><body>
+<div id="ov"></div>
+<div id="ban"><div><b>⚠ ANOMALIE DÉTECTÉE</b><span id="bt"></span></div><button onclick="ack()">Acquitter</button></div>
+<header><div class="logo"><i>QualityLab</i></div>
+<nav><a href="#home">Accueil</a><a href="#projet">Le projet</a><a href="#pipeline">Fonctionnement</a><a href="#live">Supervision live</a><a href="#vision">Contrôle vision</a></nav>
+<div class="pill"><span class="dot" id="dot"></span><span id="st">Mode démo</span></div></header>
+
+<div class="hero" id="home"><div class="wrap"><div>
+<p class="kick"></p>
+<h1>Détecter les défauts avant qu’ils n’apparaissent</h1>
+<p>Cette plateforme surveille la mini-usine de bouteilles du laboratoire : elle lit en continu les données des machines, mesure la forme de chaque bouteille par caméra et déclenche une alerte dès qu’une dérive annonce un défaut de forme ou de couvercle avant la fin de la production.</p>
+<a class="cta" href="#live">Ouvrir la supervision en direct →</a></div>
+<div class="hero-card"><div><span>Forme</span><b>hauteur · diamètre · inclinaison</b></div><div><span>Couvercle</span><b>présence · position · vissage</b></div><div><span>Machines</span><b>7 variables process</b></div><div><span>Alerte</span><b>visuelle + sonore</b></div></div></div></div>
+
+<section class="s" id="projet"><div class="wrap"><h2>Le projet</h2><p class="lead">Une bouteille défectueuse est rarement un accident : elle est précédée d’une dérive du procédé. L’enjeu est d’agir pendant cette dérive, pas après le rebut.</p>
+<div class="grid g3"><div class="card"><h3>Le problème</h3><p>Bouteille déformée, penchée, incomplète, hors tolérance ; couvercle absent, penché, mal vissé ou abîmé. Un contrôle uniquement visuel intervient trop tard.</p></div>
+<div class="card"><h3>Notre approche</h3><p>Croiser deux sources : les données machines (alerte précoce) et la caméra (confirmation sur la bouteille), analysées par un modèle d’anomalie entraîné sur le fonctionnement normal.</p></div>
+<div class="card"><h3>Ce que vous voyez ici</h3><p>Un flux temps réel envoyé par le serveur FastAPI, un score d’anomalie par cycle, la cause probable, et un signal sonore et visuel plein écran à chaque alerte.</p></div></div></div></section>
+
+<section class="s alt" id="pipeline"><div class="wrap"><h2>Comment ça fonctionne</h2><p class="lead">Chaque cycle de production traverse la même chaîne, en moins d’une seconde.</p>
+<div class="grid g5">
+<div class="card step"><b>1</b><h3>Capteurs</h3><p>Pression, températures, temps de cycle, couple, vibration, consommation.</p></div>
+<div class="card step"><b>2</b><h3>Caméra</h3><p>Mesures de la bouteille et du couvercle bleu (OpenCV).</p></div>
+<div class="card step"><b>3</b><h3>Serveur FastAPI</h3><p>Reçoit, aligne par horodatage et diffuse en WebSocket.</p></div>
+<div class="card step"><b>4</b><h3>Modèle IA</h3><p>Score d’anomalie et variable responsable de la dérive.</p></div>
+<div class="card step"><b>5</b><h3>Alerte</h3><p>Écran rouge, bandeau et sirène jusqu’à l’acquittement.</p></div></div></div></section>
+
+<section class="s" id="live"><div class="wrap"><h2>Supervision en temps réel</h2><p class="lead">Les cycles arrivent du backend via WebSocket. Sans backend, un simulateur local prend le relais pour la démonstration.</p>
+<div class="bar"><input id="url" value="http://localhost:8000"><button onclick="connect()">Connecter au backend</button><button class="g" id="snd" onclick="enableSound()">🔇 Activer le son</button><button class="g" onclick="testAlarm()">Tester l’alarme</button></div>
+<div class="grid g4"><div class="card kpi"><b id="k1">—</b><span>Cycle courant</span></div><div class="card kpi"><b id="k2">—</b><span>Score d’anomalie (σ)</span></div><div class="card kpi"><b id="k3">0</b><span>Alertes sur la session</span></div><div class="card kpi"><b class="state ok" id="k4">NORMAL</b><span>État de la ligne</span></div></div>
+<div class="grid c2" style="margin-top:18px"><div class="card"><h3>Score d’anomalie en direct</h3><canvas id="c1" height="120"></canvas></div>
+<div class="card"><h3>Journal des alertes</h3><table><thead><tr><th>Cycle</th><th>Score</th><th>Cause</th></tr></thead><tbody id="log"><tr><td colspan="3" style="color:#6B7788">Aucune alerte</td></tr></tbody></table></div></div>
+<div class="grid g7" id="tiles" style="margin-top:18px"></div></div></section>
+
+<section class="s alt" id="vision"><div class="wrap"><h2>Contrôle par vision</h2><p class="lead">Déposez la photo d’une bouteille (fond sombre) : la forme et le couvercle sont mesurés dans le navigateur. Réglez l’étalonnage selon votre caméra.</p>
+<div class="grid" style="grid-template-columns:1fr 1fr"><div class="card"><div class="drop" id="dz">Cliquer ou déposer une image</div><input type="file" id="fi" accept="image/*" hidden>
+<div class="bar" style="margin:14px 0 0"><label style="font-size:13px">mm/pixel</label><input id="mm" type="number" step=".01" value="0.5" style="width:90px"><label style="font-size:13px">Réf. (mm)</label><input id="ref" type="number" value="200" style="width:90px"><label style="font-size:13px">± mm</label><input id="tol" type="number" value="2" step=".1" style="width:70px"></div></div>
+<div class="card"><canvas id="cv" width="640" height="420" style="width:100%;background:#0A2540;border-radius:8px"></canvas><button style="margin-top:12px" onclick="analyze()">Analyser</button><div id="out"></div></div></div></div></section>
+<footer>@2026 - QualityLab</footer>
+
+<script>
+const V=[['pression','Pression','bar'],['t_chauffe','T° chauffe','°C'],['t_moule','T° moule','°C'],['temps_cycle','Temps cycle','s'],['couple','Couple vissage','N·m'],['vibration','Vibration','mm/s'],['conso','Conso.','kW']];
+const MU=[38,110,28,6.2,1.8,2.1,4.5],SD=[.6,1.5,.4,.08,.05,.15,.12],TH=4,$=id=>document.getElementById(id);
+let ws=null,demoT=null,n=0,alerts=0,lastLog=-99,alarmOn=false,coolUntil=0,ac=null,sirenT=null,retry=null;
+const sc=[],lb=[];
+$('tiles').innerHTML=V.map(v=>`<div class="card tile" id="t_${v[0]}"><small>${v[1]}</small><b>—</b><small>${v[2]}</small></div>`).join('');
+Chart.defaults.font.family='Inter';
+const chart=new Chart($('c1'),{type:'line',data:{labels:lb,datasets:[{data:sc,borderColor:'#1B5BD8',borderWidth:2,pointRadius:0,fill:true,backgroundColor:'rgba(27,91,216,.1)',segment:{borderColor:c=>c.p1.parsed.y>TH?'#E02D1B':'#1B5BD8'}},{data:[],borderColor:'#E02D1B',borderDash:[6,5],pointRadius:0,borderWidth:1.5}]},options:{animation:false,plugins:{legend:{display:false}},scales:{y:{min:0,suggestedMax:6},x:{ticks:{maxTicksLimit:8}}}}});
+/* ---------- Réception d'un cycle (même format backend / démo) ---------- */
+function onCycle(m){$('k1').textContent=m.t;$('k2').textContent=m.score.toFixed(1);
+ sc.push(m.score);lb.push('C'+m.t);if(sc.length>120){sc.shift();lb.shift()}chart.data.datasets[1].data=sc.map(()=>m.th);chart.update();
+ V.forEach(v=>{const z=m.z[v[0]],el=$('t_'+v[0]);el.className='card tile'+(Math.abs(z)>m.th?' bad':'');el.querySelector('b').textContent=m.values[v[0]].toFixed(2)});
+ const k4=$('k4');k4.textContent=m.anomaly?'ALERTE':'NORMAL';k4.className='state '+(m.anomaly?'ko':'ok');
+ if(m.anomaly){const cause=V.find(v=>v[0]==m.top)[1];if(m.t-lastLog>15){lastLog=m.t;alerts++;$('k3').textContent=alerts;
+  const tb=$('log');if(alerts==1)tb.innerHTML='';tb.insertAdjacentHTML('afterbegin',`<tr><td>${m.t}</td><td><span class="tag ko">${m.score.toFixed(1)}σ</span></td><td>${cause}</td></tr>`)}
+  alarm(`Cycle ${m.t} · ${cause} · score ${m.score.toFixed(1)}σ`)}}
+/* ---------- Connexion FastAPI (WebSocket) ---------- */
+function status(on){$('dot').className='dot '+(on?'on':'off');$('st').textContent=on?'Backend FastAPI connecté':'Mode démo (backend absent)'}
+function connect(){clearTimeout(retry);if(ws)ws.close();let ok=false;
+ try{ws=new WebSocket($('url').value.replace(/^http/,'ws').replace(/\/$/,'')+'/ws')}catch(e){return demo()}
+ ws.onopen=()=>{ok=true;stopDemo();status(true)};ws.onmessage=e=>onCycle(JSON.parse(e.data));
+ ws.onclose=()=>{status(false);demo();retry=setTimeout(connect,5000)};ws.onerror=()=>ws.close()}
+/* ---------- Simulateur local (si pas de backend) ---------- */
+const g=()=>{let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random())};
+function demo(){if(demoT)return;demoT=setInterval(()=>{n++;const k=n%160,v=MU.map((m,j)=>m+SD[j]*g());if(k>=100){v[0]-=.12*(k-100);v[4]-=.006*(k-100)}
+ const z=v.map((x,j)=>(x-MU[j])/SD[j]),a=z.map(Math.abs),s=Math.max(...a),o={t:n,values:{},z:{},score:s,top:V[a.indexOf(s)][0],th:TH,anomaly:s>TH};
+ V.forEach((q,j)=>{o.values[q[0]]=v[j];o.z[q[0]]=z[j]});onCycle(o)},500)}
+function stopDemo(){clearInterval(demoT);demoT=null}
+/* ---------- Alarme visuelle + sonore ---------- */
+function enableSound(){ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();$('snd').textContent='🔊 Son activé'}
+function siren(){if(!ac)return;const o=ac.createOscillator(),gn=ac.createGain(),t=ac.currentTime;o.type='square';o.connect(gn);gn.connect(ac.destination);
+ gn.gain.setValueAtTime(.18,t);gn.gain.setValueAtTime(0,t+.9);[880,620,880].forEach((f,i)=>o.frequency.setValueAtTime(f,t+i*.3));o.start(t);o.stop(t+.9)}
+function alarm(txt){if(alarmOn||Date.now()<coolUntil)return;alarmOn=true;$('bt').textContent=txt+($('snd').textContent.includes('activé')?'':' · cliquez « Activer le son » pour la sirène');
+ $('ov').classList.add('on');$('ban').classList.add('on');siren();sirenT=setInterval(siren,1000)}
+function ack(){alarmOn=false;clearInterval(sirenT);$('ov').classList.remove('on');$('ban').classList.remove('on');coolUntil=Date.now()+10000}
+function testAlarm(){coolUntil=0;alarm('Test manuel de l’alarme')}
+/* ---------- Vision (traitement local) ---------- */
+$('dz').onclick=()=>$('fi').click();$('fi').onchange=()=>draw(URL.createObjectURL($('fi').files[0]));
+$('dz').ondragover=e=>e.preventDefault();$('dz').ondrop=e=>{e.preventDefault();draw(URL.createObjectURL(e.dataTransfer.files[0]))};
+function draw(u){const im=new Image(),x=$('cv').getContext('2d');im.onload=()=>{x.clearRect(0,0,640,420);const r=Math.min(640/im.width,420/im.height);x.drawImage(im,(640-im.width*r)/2,(420-im.height*r)/2,im.width*r,im.height*r)};im.src=u}
+function analyze(){const x=$('cv').getContext('2d'),W=640,H=420,d=x.getImageData(0,0,W,H).data,o=$('out'),mmpx=+$('mm').value,ref=+$('ref').value,tol=+$('tol').value;
+ let a={x0:W,x1:0,y0:H,y1:0,n:0,sx:0,sy:0},c={x0:W,x1:0,y0:H,y1:0,n:0},P=[];
+ for(let y=0;y<H;y++)for(let xx=0;xx<W;xx++){const i=(y*W+xx)*4,r=d[i],gg=d[i+1],b=d[i+2],bl=b>r+40&&b>gg+10,wh=(r+gg+b)/3>170&&Math.max(r,gg,b)-Math.min(r,gg,b)<45;
+  if(bl){c.n++;c.x0=Math.min(c.x0,xx);c.x1=Math.max(c.x1,xx);c.y0=Math.min(c.y0,y);c.y1=Math.max(c.y1,y)}
+  if(wh||bl){a.n++;a.sx+=xx;a.sy+=y;P.push(xx,y);a.x0=Math.min(a.x0,xx);a.x1=Math.max(a.x1,xx);a.y0=Math.min(a.y0,y);a.y1=Math.max(a.y1,y)}}
+ if(a.n<500){o.innerHTML='<div class="verdict" style="background:#FBE1D6;color:#E02D1B">Bouteille non détectée</div>';return}
+ const mx=a.sx/a.n,my=a.sy/a.n;let sxx=0,syy=0,sxy=0;for(let k=0;k<P.length;k+=2){const u=P[k]-mx,v=P[k+1]-my;sxx+=u*u;syy+=v*v;sxy+=u*v}
+ const th=.5*Math.atan2(2*sxy,sxx-syy)*180/Math.PI,tilt=Math.abs(90-Math.abs(th)),h=(a.y1-a.y0)*mmpx,dm=(a.x1-a.x0)*mmpx,cap=c.n>.002*a.n,off=cap?Math.abs((c.x0+c.x1)/2-(a.x0+a.x1)/2)/(a.x1-a.x0):0;
+ const okH=Math.abs(h-ref)<=tol,okT=tilt<3,okC=cap&&off<.12,ok=okH&&okT&&okC;
+ x.lineWidth=3;x.strokeStyle=ok?'#1E9E6A':'#E02D1B';x.strokeRect(a.x0,a.y0,a.x1-a.x0,a.y1-a.y0);if(cap){x.strokeStyle='#F2B84B';x.strokeRect(c.x0,c.y0,c.x1-c.x0,c.y1-c.y0)}
+ const t=(l,v,k)=>`<div>${l}<b style="${k===false?'color:#E02D1B':''}">${v}</b></div>`;
+ o.innerHTML=`<div class="res">${t('Hauteur',h.toFixed(1)+' mm',okH)}${t('Diamètre',dm.toFixed(1)+' mm')}${t('Inclinaison',tilt.toFixed(1)+'°',okT)}${t('Couvercle',cap?(okC?'Présent, aligné':'Décalé / penché'):'Absent',okC)}</div><div class="verdict" style="background:${ok?'#D9F2E6;color:#1E9E6A':'#FBE1D6;color:#E02D1B'}">${ok?'CONFORME':'NON CONFORME'}</div>`}
+connect();demo();
+</script></body></html>
